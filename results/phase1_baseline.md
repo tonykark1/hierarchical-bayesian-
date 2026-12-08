@@ -7,7 +7,7 @@ Commit: `38ab0b2c7510cf476f08f9fd375b288d2eb47c12`
 
 Before giving hierarchical Bayes credit for shrinkage, how much can an ordinary leakage-safe ridge estimator improve stock-level factor-beta recovery relative to OLS?
 
-The simulation uses 100 stocks, 10 sectors, six factors (MKT, SMB, HML, RMW, CMA, MOM), and known true stock betas. Ridge lambda is selected with expanding-window validation; predictor scaling is estimated inside each training fold only.
+The simulation uses 100 stocks, 10 sectors, six factors (MKT, SMB, HML, RMW, CMA, MOM), and known true stock betas. Ridge lambda is selected with expanding-window validation. Predictor scaling is estimated inside each training fold only.
 
 ## Overall beta recovery
 
