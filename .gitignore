@@ -20,7 +20,7 @@ analysis/*.html
 # Local data and fitted model artifacts
 data/raw/
 data/processed/
-output/models/
+output/
 
 # OS/editor
 .DS_Store

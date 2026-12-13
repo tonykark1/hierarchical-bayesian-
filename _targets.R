@@ -14,7 +14,7 @@ list(
   ),
   tar_target(
     ridge_grid,
-    ridge_lambda_grid(n = 21L)
+    ridge_lambda_grid(n = 21L, min_lambda = 1e-4, max_lambda = 1e2)
   ),
   tar_target(
     simulation_156,

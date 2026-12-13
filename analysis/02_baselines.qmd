@@ -23,13 +23,13 @@ The comparison is deliberately narrow:
 Ridge tuning is performed with expanding-window validation. Predictor centering and scaling are estimated inside each training fold only.
 
 ```{r}
-source("R/simulation.R")
-source("R/model_ols.R")
-source("R/model_ridge.R")
-source("R/evaluation.R")
+source("../R/simulation.R")
+source("../R/model_ols.R")
+source("../R/model_ridge.R")
+source("../R/evaluation.R")
 
 sample_sizes <- c(26L, 52L, 104L, 156L, 260L, 520L)
-lambda_grid <- ridge_lambda_grid(n = 21L)
+lambda_grid <- ridge_lambda_grid(n = 21L, min_lambda = 1e-4, max_lambda = 1e2)
 ```
 
 ## One-panel sanity check
