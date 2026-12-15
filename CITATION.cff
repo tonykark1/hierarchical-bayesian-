@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Hierarchical Bayesian Factor Lab"
+type: software
+authors:
+  - family-names: Karkantzelis
+    given-names: Antonios
+version: 0.1.0
+date-released: 2026-12-15
+license: MIT
+repository-code: "https://github.com/tonykark1/hierarchical-bayesian-"
+keywords: [factor betas, shrinkage, ridge regression, hierarchical models, simulation]

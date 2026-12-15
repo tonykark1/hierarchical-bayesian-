@@ -1,5 +1,7 @@
 # Hierarchical Bayesian Factor Lab
 
+[![R tests](https://github.com/tonykark1/hierarchical-bayesian-/actions/workflows/r-tests.yml/badge.svg)](https://github.com/tonykark1/hierarchical-bayesian-/actions/workflows/r-tests.yml) [![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/tonykark1/hierarchical-bayesian-/badges/coverage.json)](https://github.com/tonykark1/hierarchical-bayesian-/actions/workflows/r-tests.yml)
+
 This project asks when sector-level hierarchical shrinkage improves the estimation of stock-level equity factor betas, compared with stock-by-stock OLS, ridge regression and independent Bayesian regressions. It is built so that the hierarchical model is allowed to lose: the aim is to find when pooling helps, when it does not, and when a wrong grouping causes harmful shrinkage.
 
 ## Status
@@ -20,6 +22,42 @@ On simulated panels of 100 stocks in 10 sectors with six factors (MKT, SMB, HML,
 | 520 | 0.0790 | 0.0778 | 1.5% | -0.2% |
 
 The gain is positive for all 20 seeds at 26 and 52 weeks and is indistinguishable from zero at 520 weeks. Ridge is worse than OLS on the market beta at every sample size, because it shrinks towards zero while true market betas are centred on 1. This sets the hurdle for Phase 2: a hierarchical model has to beat a tuned generic shrinkage estimator, not just OLS, and shrinking towards a sector or market mean is the obvious way to avoid the market-beta penalty. These are results on one simulation design only. Details, the factor-level table and the seed check are in [results/phase1_baseline.md](results/phase1_baseline.md).
+
+## Quick start
+
+The Phase 1 code is base R. From the repository root, this reproduces the first two rows of the results table in about three seconds:
+
+```r
+for (f in list.files("R", pattern = "[.]R$", full.names = TRUE)) source(f)
+
+# OLS vs leakage-safe ridge on simulated panels with known betas (100 stocks, 10 sectors)
+res <- run_baseline_recovery_experiment(
+  sample_sizes = c(26L, 52L), n_stocks = 100L, n_sectors = 10L, seed = 123L,
+  lambda_grid = ridge_lambda_grid(n = 21L, min_lambda = 1e-4, max_lambda = 1e2)
+)
+all <- res[res$factor == "ALL", c("n_obs", "estimator", "rmse")]
+print(all[order(all$n_obs), ], row.names = FALSE, digits = 4)
+```
+
+```text
+ n_obs estimator   rmse
+    26       OLS 0.3965
+    26     Ridge 0.3121
+    52       OLS 0.2626
+    52     Ridge 0.2492
+```
+
+## Validation findings
+
+Scope: Phase 1 simulation evidence on one data-generating design. There is no Bayesian model and no market data on `main` yet.
+
+| ID | Area | Finding | Severity | Status | Evidence |
+|---|---|---|---|---|---|
+| F1 | Consistency | The targets pipeline and the baselines notebook used a ridge grid up to 1e3, while the script behind the published results uses 1e-4 to 1e2. | Medium | Fixed. All entry points use the same grid. | `_targets.R`, `analysis/02_baselines.qmd` |
+| F2 | Headline robustness | The published 21.3% ridge gain at 26 weeks comes from one seed. Across 20 paired seeds the mean is 15.2% (range 11.3% to 19.3%). | Medium | Fixed. Both are reported. | [results/phase1_baseline.md](results/phase1_baseline.md), `scripts/run_seed_robustness.R` |
+| F3 | Design | The published table uses a different seed for each sample size, so its rows are not paired and the gain is not monotone in n. | Low | Mitigated. The seed check reuses each seed across all sample sizes. | [results/phase1_baseline.md](results/phase1_baseline.md) |
+| F4 | Estimator | Ridge is worse than OLS on the market beta at every sample size, because it shrinks towards zero while true market betas centre on 1. | Medium | Open, accepted. This motivates shrinkage towards a sector or market mean in Phase 2. | [results/phase1_baseline.md](results/phase1_baseline.md) |
+| F5 | Coverage of the pipeline | The Quarto notebooks and the `targets` pipeline are not run in CI. | Low | Open. | `.github/workflows/r-tests.yml` |
 
 ## Model
 
@@ -42,6 +80,7 @@ The Phase 1 code uses base R only. Tests need `testthat`. The optional pipeline 
 Rscript tests/testthat.R                    # unit tests
 Rscript scripts/run_baseline_recovery.R     # results table, about 10 seconds
 Rscript scripts/run_seed_robustness.R       # 20-seed check, about 3 minutes
+Rscript tools/coverage.R                    # line coverage of R/ by the tests (needs covr)
 ```
 
 Both scripts write CSV tables to `output/`, which is not tracked. GitHub Actions runs the tests on every push to `main` and can rerun the baseline experiment on demand.

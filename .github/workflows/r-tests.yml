@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -19,8 +22,27 @@ jobs:
         with:
           use-public-rspm: true
 
-      - name: Install test dependency
-        run: Rscript -e 'install.packages("testthat")'
+      - name: Install test dependencies
+        run: Rscript -e 'install.packages(c("testthat", "covr"))'
 
       - name: Run tests
         run: Rscript tests/testthat.R
+
+      - name: Test coverage
+        run: Rscript tools/coverage.R
+
+      - name: Publish coverage badge
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          pct=$(cat coverage-pct.txt)
+          color=red; [ "$pct" -ge 50 ] && color=yellow; [ "$pct" -ge 70 ] && color=yellowgreen; [ "$pct" -ge 85 ] && color=brightgreen
+          echo "Test coverage: ${pct}%" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/badges" && cd "$RUNNER_TEMP/badges"
+          git init -q -b badges
+          printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"%s"}\n' "$pct" "$color" > coverage.json
+          git add coverage.json
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Update coverage badge"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
