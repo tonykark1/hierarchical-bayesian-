@@ -15,9 +15,9 @@ Before introducing hierarchical Bayes, test whether generic shrinkage already im
 
 The comparison is deliberately narrow:
 
-1. stock-by-stock OLS;
-2. stock-by-stock ridge regression;
-3. identical simulated panels with known true betas;
+1. stock-by-stock OLS
+2. stock-by-stock ridge regression
+3. identical simulated panels with known true betas
 4. a fixed sample-size grid from 26 to 520 weekly observations.
 
 Ridge tuning is performed with expanding-window validation. Predictor centering and scaling are estimated inside each training fold only.

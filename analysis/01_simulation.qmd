@@ -97,10 +97,10 @@ plot(
 
 ## Acceptance criteria for this phase
 
-- simulation is deterministic under a fixed seed;
-- dimensions and stock-sector mapping are correct;
-- every estimated beta joins to exactly one true beta;
-- OLS beta RMSE generally falls as the available history increases;
+- simulation is deterministic under a fixed seed
+- dimensions and stock-sector mapping are correct
+- every estimated beta joins to exactly one true beta
+- OLS beta RMSE generally falls as the available history increases
 - this notebook can be reproduced before any Bayesian model is introduced.
 
 The next estimator to add is ridge regression. Hierarchical Bayes will only be judged against OLS **and** a non-Bayesian shrinkage benchmark.
